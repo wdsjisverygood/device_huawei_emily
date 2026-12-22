@@ -24,7 +24,8 @@ device/huawei/emily/    device tree (AndroidProducts.mk, aosp_emily.mk, BoardCon
 device/huawei/compat/   HAL compatibility layer for Kirin (audio, bluetooth, fingerprint, touch, RIL, ...)
 vendor/huawei/emily/    Makefiles and Android.bp only, blobs must be extracted locally
 vendor/huawei/emily/overrides/  small fixes to the extracted vendor rc files (applied by the extract script)
-extract/                scripts to pull blobs out of the stock firmware
+device/huawei/emily/extract-files.sh  standard entry point to extract blobs from the stock firmware
+extract/                helper scripts called by extract-files.sh (UPDATE.APP parser, sparse -> raw)
 patches/                patches for the PE13 source tree itself (apply before building)
 wallpaper/              default wallpaper used in the build
 ```
@@ -38,6 +39,10 @@ wallpaper/              default wallpaper used in the build
 
 Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (or `git apply`).
 
+`patches/camera_hal_emui9.patch` is separate and optional: it only touches the device tree and
+enables the Huawei camera HAL / blobs after you have extracted them yourself
+(`EMILY_INCLUDE_CAMERA=true`). The default build does not need it.
+
 ## Building
 
 1. Sync a Pixel Experience 13 source tree.
@@ -45,14 +50,15 @@ Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (
 3. Extract the blobs — no proprietary files are shipped here:
 
    ```bash
-   ./extract/extract_vendor.sh /path/to/update_full_base.zip
+   ./device/huawei/emily/extract-files.sh /path/to/update_full_base.zip
    ```
 
    Use the EMUI 9.1.0.312 EML-AL00 `update_full_base.zip` (the firmware package belongs to Huawei
    and is not shipped here or in the releases — get it from official channels yourself). The script runs
    `extract_update_app.py` to pull VENDOR / ODM out of `UPDATE.APP`, converts them to raw
    with `sparse2raw.py`, dumps them to `vendor/huawei/emily/proprietary/` with `debugfs`,
-   and copies the `/etc/vintf` manifests as well.
+   and copies the `/etc/vintf` manifests as well. The output goes to `vendor/huawei/emily/proprietary/`
+   and `vendor/huawei/emily/vintf/`, both gitignored — never commit them.
 4. Optional: replace the default wallpaper (copy `wallpaper/default_wallpaper.png` over
    `vendor/aosp/overlay/common/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`
    and `frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`).

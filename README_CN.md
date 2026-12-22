@@ -22,7 +22,8 @@ device/huawei/emily/    设备树（AndroidProducts.mk、aosp_emily.mk、BoardCo
 device/huawei/compat/   麒麟平台的 HAL 兼容层（音频、蓝牙、指纹、触摸、RIL 等）
 vendor/huawei/emily/    只有 Makefile 和 Android.bp，blobs 需要自己提取
 vendor/huawei/emily/overrides/  对提取出来的 vendor rc 的小改动（提取脚本自动打上）
-extract/                从官方固件提取 blobs 的脚本
+device/huawei/emily/extract-files.sh  从官方固件提取 blobs 的标准入口
+extract/                上面脚本调用的辅助脚本（解析 UPDATE.APP、sparse 转 raw）
 patches/                对 PE13 源码树本身的补丁（编译前手动打上）
 wallpaper/              编译时用的默认壁纸
 ```
@@ -36,6 +37,9 @@ wallpaper/              编译时用的默认壁纸
 
 在源码树根目录执行 `patch -p1 < patches/000X-xxx.patch` 即可（或者 `git apply`）。
 
+`patches/camera_hal_emui9.patch` 是单独的可选补丁：只改设备树，用于在你自己提取好 blobs 后
+启用华为相机 HAL / blobs（`EMILY_INCLUDE_CAMERA=true`），默认构建不需要它。
+
 ## 编译
 
 1. 同步 Pixel Experience 13 源码树。
@@ -43,12 +47,14 @@ wallpaper/              编译时用的默认壁纸
 3. 提取 blobs，仓库里不带任何闭源文件：
 
    ```bash
-   ./extract/extract_vendor.sh /path/to/update_full_base.zip
+   ./device/huawei/emily/extract-files.sh /path/to/update_full_base.zip
    ```
 
    固件用 EMUI 9.1.0.312 国行 EML-AL00 的 `update_full_base.zip`（固件包版权归华为，仓库和发布页都不提供，请自己从官方渠道拿）。脚本会调用
    `extract_update_app.py` 从 `UPDATE.APP` 里拿出 VENDOR / ODM 镜像，转成 raw 后用
    `debugfs` 导出到 `vendor/huawei/emily/proprietary/`，顺便把 `/etc/vintf` 的清单也提出来。
+   提取结果都在 `vendor/huawei/emily/proprietary/` 和 `vendor/huawei/emily/vintf/`，
+   两个目录都在 `.gitignore` 里，**不要提交**。
 4. 可选：替换默认壁纸（把 `wallpaper/default_wallpaper.png` 覆盖到
    `vendor/aosp/overlay/common/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`
    和 `frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`）。
