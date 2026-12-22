@@ -49,11 +49,14 @@ patch and build with `EMILY_INCLUDE_CAMERA=true`.
 ## Building
 
 1. Sync a Pixel Experience 13 source tree.
-2. Clone this repo to `device/huawei/emily/` and the vendor tree to `vendor/huawei/emily/`:
+2. Clone this repo to `device/huawei/emily/`, the vendor tree to `vendor/huawei/emily/`, and the
+   kernel source to `kernel/huawei/kirin970/` (only its UAPI headers are used for
+   `generated_kernel_headers`; the boot image itself uses the prebuilt `prebuilts/Image.gz`):
 
    ```bash
    git clone https://github.com/wdsjisverygood/device_huawei_emily.git -b thirteen-plus device/huawei/emily
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
+   git clone https://github.com/wdsjisverygood/BakaSU-for-Kirin-970.git -b main kernel/huawei/kirin970
    ```
 
 3. Extract all the blobs (vendor/odm, camera, stock camera app) from your own firmware — neither repo ships blobs:
@@ -66,11 +69,12 @@ patch and build with `EMILY_INCLUDE_CAMERA=true`.
    `./device/huawei/emily/setup-makefiles.sh` checks that everything was extracted.
 
    Use the EMUI 9.1.0.312 EML-AL00 `update_full_base.zip` (the firmware package belongs to Huawei
-   and is not shipped here or in the releases — get it from official channels yourself). The script runs
-   `extract_update_app.py` to pull VENDOR / ODM out of `UPDATE.APP`, converts them to raw
-   with `sparse2raw.py`, dumps them to `vendor/huawei/emily/proprietary/` with `debugfs`,
-   and copies the `/etc/vintf` manifests as well. The output goes to `vendor/huawei/emily/proprietary/`
-   and `vendor/huawei/emily/vintf/`, both gitignored — never commit them.
+   and is not shipped here or in the releases — get it from official channels yourself). The script
+   pulls VENDOR / ODM / PRODUCT / SYSTEM out of `UPDATE.APP`, converts them to raw with
+   `sparse2raw.py`, dumps the vendor / odm blobs with `debugfs` into `vendor/huawei/emily/proprietary/`,
+   copies the `/etc/vintf` manifests into `vendor/huawei/emily/vintf/`, and extracts the stock camera
+   app + EMUI camera libs + `hwpostcamera.jar` into `vendor/huawei/emily/system/`. All of it is
+   gitignored — never commit the extracted files.
 4. Optional: replace the default wallpaper (copy `wallpaper/default_wallpaper.png` over
    `vendor/aosp/overlay/common/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`
    and `frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`).

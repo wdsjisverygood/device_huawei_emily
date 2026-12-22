@@ -46,11 +46,14 @@ ueventd、VINTF、vendor.prop）。公开仓库不带相机 blob、EMUI 相机�
 ## 编译
 
 1. 同步 Pixel Experience 13 源码树。
-2. 把本仓库放到源码树的 `device/huawei/emily/`，vendor 树放到 `vendor/huawei/emily/`：
+2. 把本仓库放到源码树的 `device/huawei/emily/`，vendor 树放到 `vendor/huawei/emily/`，内核源码放到
+   `kernel/huawei/kirin970/`（只会用到它的 UAPI 头文件给 `generated_kernel_headers`，boot 镜像本身
+   还是用预编译的 `prebuilts/Image.gz`）：
 
    ```bash
    git clone https://github.com/wdsjisverygood/device_huawei_emily.git -b thirteen-plus device/huawei/emily
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
+   git clone https://github.com/wdsjisverygood/BakaSU-for-Kirin-970.git -b main kernel/huawei/kirin970
    ```
 
 3. 从你自己的固件提取全部 blob（vendor/odm、相机、原厂相机 App），两个仓库都不带 blob：
@@ -62,11 +65,10 @@ ueventd、VINTF、vendor.prop）。公开仓库不带相机 blob、EMUI 相机�
    `./device/huawei/emily/extract-files.sh` 只是调用同一个脚本的壳；
    `./device/huawei/emily/setup-makefiles.sh` 用来检查是否提取完整。
 
-   固件用 EMUI 9.1.0.312 国行 EML-AL00 的 `update_full_base.zip`（固件包版权归华为，仓库和发布页都不提供，请自己从官方渠道拿）。脚本会调用
-   `extract_update_app.py` 从 `UPDATE.APP` 里拿出 VENDOR / ODM 镜像，转成 raw 后用
-   `debugfs` 导出到 `vendor/huawei/emily/proprietary/`，顺便把 `/etc/vintf` 的清单也提出来。
-   提取结果都在 `vendor/huawei/emily/proprietary/` 和 `vendor/huawei/emily/vintf/`，
-   两个目录都在 `.gitignore` 里，**不要提交**。
+   固件用 EMUI 9.1.0.312 国行 EML-AL00 的 `update_full_base.zip`（固件包版权归华为，仓库和发布页都不提供，请自己从官方渠道拿）。脚本从
+   `UPDATE.APP` 里拿出 VENDOR / ODM / PRODUCT / SYSTEM 镜像，转成 raw 后用 `debugfs` 把 vendor / odm blob 导出到
+   `vendor/huawei/emily/proprietary/`，把 `/etc/vintf` 清单导出到 `vendor/huawei/emily/vintf/`，还会把原厂相机 App、
+   EMUI 相机库和 `hwpostcamera.jar` 提取到 `vendor/huawei/emily/system/`。提取出来的文件都在 `.gitignore` 里，**不要提交**。
 4. 可选：替换默认壁纸（把 `wallpaper/default_wallpaper.png` 覆盖到
    `vendor/aosp/overlay/common/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`
    和 `frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`）。

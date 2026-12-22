@@ -54,6 +54,11 @@ TARGET_RECOVERY_DEVICE_MODULES := init_hisi
 # Source: https://github.com/wdsjisverygood/BakaSU-for-Kirin-970
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilts/Image.gz
 BOARD_KERNEL_IMAGE_NAME := Image.gz
+# Kernel source / UAPI headers for soong's generated_kernel_headers.
+# Clone https://github.com/wdsjisverygood/BakaSU-for-Kirin-970 to kernel/huawei/kirin970
+# (a minimal UAPI headers tree works too if you only use the prebuilt kernel image).
+TARGET_KERNEL_SOURCE := kernel/huawei/kirin970
+TARGET_KERNEL_HEADERS := kernel/huawei/kirin970
 
 # Huawei EMUI 9 layout: kernel_a holds the full boot image (kernel + ramdisk),
 # recovery_ramdisk_a holds a ramdisk-only recovery image (kernel is loaded from kernel_a).
