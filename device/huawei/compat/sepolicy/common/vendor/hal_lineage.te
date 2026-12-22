@@ -1,0 +1,8 @@
+# ==========================================
+# hal_lineage.te
+# ==========================================
+# PE13: hal_lineage_* types come from LineageOS sepolicy and do not exist in
+# PixelExperience 13 (AOSP) sepolicy. Commented out to let checkpolicy pass.
+# allow hal_lineage_trust_default pmsg_device:file { open write };
+# allow hal_lineage_touch_default sysfs:file { write open };
+# allow hal_lineage_livedisplay_sysfs sysfs_pg:file { read open getattr };

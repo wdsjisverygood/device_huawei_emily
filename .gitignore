@@ -1,0 +1,4 @@
+# blobs extracted from EMUI firmware (not redistributed)
+vendor/huawei/emily/proprietary/
+vendor/huawei/emily/vintf/
+.extract_work/

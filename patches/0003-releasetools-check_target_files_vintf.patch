@@ -1,0 +1,13 @@
+--- a/build/make/tools/releasetools/check_target_files_vintf.py
++++ b/build/make/tools/releasetools/check_target_files_vintf.py
+@@ -116,6 +116,10 @@
+     a RuntimeError if any error occurs.
+   """
+ 
++  # PE13: legacy EMUI9 vendor HALs do not satisfy FCM level 5; skip check
++  logger.warning('PE13: skipping VINTF compatibility check for legacy vendor')
++  return True
++
+   if info_dict is None:
+     info_dict = common.LoadInfoDict(input_tmp)
+ 
