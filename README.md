@@ -1,98 +1,6 @@
-# 华为 P20 (emily) · Pixel Experience 13 非官方移植
-
-华为 P20 国行（EML-AL00，代号 emily，麒麟 970）用的 PE13 设备树和兼容层，按 PE13 官方设备树的结构写，
-底包是 EMUI 9.1.0.312，内核固定用 4.9 的 root 内核（BakaSU + SUSFS）。
-非官方版本，和 Google、Pixel Experience 团队、华为都没有关系。
-
-- 系统构建者：是小雫喵（tft246hd，GitHub：[@wdsjisverygood](https://github.com/wdsjisverygood)）
-- 构建过程由 DeepSeek 辅助
-- 底包：EMUI 9.1.0.312（EML-AL00）的 vendor / odm 分区
-- 内核：Linux 4.9.148 预编译 root 内核（BakaSU + SUSFS v2.3.0），源码在
-  [BakaSU-for-Kirin-970](https://github.com/wdsjisverygood/BakaSU-for-Kirin-970)，
-  设备树里用的是 `prebuilts/Image.gz`
-- recovery：PixelExperience 官方 AOSP recovery（`TARGET_USES_AOSP_RECOVERY := true`）
-- 签名：testkey，不是官方安全签名，只适合自用和测试
-
-## 仓库内容
-
-```
-device/huawei/emily/    设备树（AndroidProducts.mk、aosp_emily.mk、BoardConfig.mk、device.mk、overlay、rootdir 等）
-device/huawei/compat/   麒麟平台的 HAL 兼容层（音频、蓝牙、指纹、触摸、RIL 等）
-vendor/huawei/emily/    只有 Makefile 和 Android.bp，blobs 需要自己提取
-vendor/huawei/emily/overrides/  对提取出来的 vendor rc 的小改动（提取脚本自动打上）
-extract/                从官方固件提取 blobs 的脚本
-patches/                对 PE13 源码树本身的补丁（编译前手动打上）
-```
-
-`patches/` 里是 6 个补丁，改的是 PE13 源码树里不在设备树范围内的文件：
-
-- `0001` check_elf_file.py、`0002` fileslist_util.py：Python 3 兼容修复
-- `0003` check_target_files_vintf.py：跳过 OTA 打包时的 VINTF 检查
-- `0004` interface_utils.cpp：缺少的 HIDL 接口不直接判死
-- `0005` property_contexts、`0006` vendor file_contexts：补上华为 vendor 属性的 SELinux 上下文
-
-在源码树根目录执行 `patch -p1 < patches/000X-xxx.patch` 即可（或者 `git apply`）。
-
-## 编译
-
-1. 同步 Pixel Experience 13 源码树。
-2. 把本仓库的 `device/`、`vendor/`、`extract/` 复制到源码树根目录（或者直接软链过去）。
-3. 提取 blobs，仓库里不带任何闭源文件：
-
-   ```bash
-   ./extract/extract_vendor.sh /path/to/update_full_base.zip
-   ```
-
-   固件用 EMUI 9.1.0.312 国行 EML-AL00 的 `update_full_base.zip`（固件包版权归华为，仓库和发布页都不提供，请自己从官方渠道拿）。脚本会调用
-   `extract_update_app.py` 从 `UPDATE.APP` 里拿出 VENDOR / ODM 镜像，转成 raw 后用
-   `debugfs` 导出到 `vendor/huawei/emily/proprietary/`，顺便把 `/etc/vintf` 的清单也提出来。
-4. 编译：
-
-   ```bash
-   lunch aosp_emily-userdebug
-   m bacon
-   ```
-
-   产物在 `out/target/product/emily/`。
-
-## 设备树说明
-
-- 产品名 `aosp_emily`，`AndroidProducts.mk` 提供 user / userdebug / eng 三个 lunch 选项
-- 内核固定 4.9：`BoardConfig.mk` 里 `TARGET_PREBUILT_KERNEL := device/huawei/emily/prebuilts/Image.gz`，
-  就是 `BakaSU-for-Kirin-970` 仓库里那个 4.9.148 root 内核
-- 分区按 EMUI 9.1.0.312（EML-AL00）来：A-only、动态分区（super 里放 odm / product / system / system_ext / vendor），
-  metadata 放在 system
-- recovery 用 PE 官方的 AOSP recovery（`TARGET_USES_AOSP_RECOVERY := true`），构建出来就是 `recovery.img`
-- 预装 BakaSU 4.2.0-rc3 作为 root 管理器（APK 来自 Baka-SU/BakaSU，GPL-3.0，
-  许可文件在 `prebuilts/BakaSU/`）。注意：预装 root 会让银行、支付、检测类 App 报环境异常。
-- 跳过 OTA 打包时的 VINTF 兼容性检查：EMUI 9 的 vendor HAL 版本比较老，过不了 FCM
-  level 5 的检查，而 Android 13 的 init 在运行时不做这个检查，所以能正常开机。
-- `vendor.prop`、`init.kirin970.rc` 里加了一些性能和省电相关的调参，4G / 6G 内存通用。
-
-## 已知问题
-
-- 用 testkey 签名
-- 没有面部解锁（vendor 不支持）
-- VINTF / CTS 过不了
-- 没做完整的功能测试，有问题欢迎反馈
-
-## 致谢
-
-- Pixel Experience、AOSP、LineageOS：ROM 基础、设备树模板和 compat 层
-- Baka-SU/BakaSU、tiann/KernelSU：root 方案
-- simonpunk/susfs4ksu：SUSFS 补丁
-- Surdu Petru 和 LineageOS 的华为 P20 Pro（charlotte）设备树：参考模板
-- 华为 EMUI 9.1 固件：vendor / odm blobs 的来源（版权归华为）
-- DeepSeek：辅助构建
-
-## 许可
-
-仓库里的代码沿用上游许可证，设备树文件头为 Apache-2.0（见 `LICENSE`）。
-从 EMUI 固件提取的 blobs 版权归华为，不在本仓库内。
-
----
-
 # Huawei P20 (emily) · Unofficial Pixel Experience 13 port
+
+[中文](README_CN.md)
 
 Device tree and compatibility layer for the Huawei P20 China variant (EML-AL00, codename
 emily, Kirin 970) on Pixel Experience 13, laid out like the official PE13 device trees.
@@ -118,6 +26,7 @@ vendor/huawei/emily/    Makefiles and Android.bp only, blobs must be extracted l
 vendor/huawei/emily/overrides/  small fixes to the extracted vendor rc files (applied by the extract script)
 extract/                scripts to pull blobs out of the stock firmware
 patches/                patches for the PE13 source tree itself (apply before building)
+wallpaper/              default wallpaper used in the build
 ```
 
 `patches/` holds six patches for files in the PE13 tree outside the device tree:
@@ -144,7 +53,10 @@ Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (
    `extract_update_app.py` to pull VENDOR / ODM out of `UPDATE.APP`, converts them to raw
    with `sparse2raw.py`, dumps them to `vendor/huawei/emily/proprietary/` with `debugfs`,
    and copies the `/etc/vintf` manifests as well.
-4. Build:
+4. Optional: replace the default wallpaper (copy `wallpaper/default_wallpaper.png` over
+   `vendor/aosp/overlay/common/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`
+   and `frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png`).
+5. Build:
 
    ```bash
    lunch aosp_emily-userdebug
@@ -158,8 +70,12 @@ Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (
 - Product name is `aosp_emily`; `AndroidProducts.mk` exposes user / userdebug / eng lunch choices
 - Kernel is pinned to 4.9: `TARGET_PREBUILT_KERNEL := device/huawei/emily/prebuilts/Image.gz`
   (the 4.9.148 root kernel from `BakaSU-for-Kirin-970`)
-- Partitions follow EMUI 9.1.0.312 (EML-AL00): A-only with dynamic partitions (super holds
-  odm / product / system / system_ext / vendor), metadata on system
+- Partitions follow the EMUI 9.1.0.312 (EML-AL00) GPT exactly: A-only, no super partition and
+  no B slot, but Huawei puts an `_a` suffix on every partition name (`system_a` / `vendor_a` /
+  `product_a` / `odm_a` / `kernel_a` / `recovery_ramdisk_a`) — which is why arm64-ab GSIs boot.
+  There is no system_ext partition; system_ext is built into system.img. `kernel_a` holds the
+  full boot image (kernel + ramdisk), `recovery_ramdisk_a` holds a ramdisk-only recovery (the
+  kernel comes from `kernel_a`).
 - Recovery is PixelExperience's AOSP recovery (`TARGET_USES_AOSP_RECOVERY := true`), built as `recovery.img`
 - BakaSU 4.2.0-rc3 is preinstalled as the root manager (APK from Baka-SU/BakaSU, GPL-3.0,
   license in `prebuilts/BakaSU/`). Heads up: built-in root can break banking / payment /
