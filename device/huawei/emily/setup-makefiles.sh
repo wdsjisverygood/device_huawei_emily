@@ -6,7 +6,7 @@
 #
 # The vendor makefiles in this tree are static (no generated blobs list),
 # so there is nothing to regenerate here. Blobs are extracted with
-# extract-files.sh / extract/extract_vendor.sh.
+# extract-files.sh from the vendor tree (vendor_huawei_emily).
 #
 
 set -e

@@ -22,13 +22,14 @@ Experience team or Huawei.
 ```
 device/huawei/emily/    device tree (AndroidProducts.mk, aosp_emily.mk, BoardConfig.mk, device.mk, overlays, rootdir, ...)
 device/huawei/compat/   HAL compatibility layer for Kirin (audio, bluetooth, fingerprint, touch, RIL, ...)
-vendor/huawei/emily/    Makefiles and Android.bp only, blobs must be extracted locally
-vendor/huawei/emily/overrides/  small fixes to the extracted vendor rc files (applied by the extract script)
-device/huawei/emily/extract-files.sh  standard entry point to extract blobs from the stock firmware
-extract/                helper scripts called by extract-files.sh (UPDATE.APP parser, sparse -> raw)
+device/huawei/emily/extract-files.sh  wrapper that calls the vendor tree's extract-files.sh
 patches/                patches for the PE13 source tree itself (apply before building)
 wallpaper/              default wallpaper used in the build
 ```
+
+The vendor tree (makefiles, `Android.bp`, extraction scripts, `overrides/` and
+`proprietary-files.txt`) lives in its own repository and goes to `vendor/huawei/emily/`:
+https://github.com/wdsjisverygood/vendor_huawei_emily — it contains no blobs either.
 
 `patches/` holds six patches for files in the PE13 tree outside the device tree:
 
@@ -46,12 +47,20 @@ enables the Huawei camera HAL / blobs after you have extracted them yourself
 ## Building
 
 1. Sync a Pixel Experience 13 source tree.
-2. Copy `device/`, `vendor/` and `extract/` from this repo into the source tree root (or symlink them).
-3. Extract the blobs — no proprietary files are shipped here:
+2. Clone this repo to `device/huawei/emily/` and the vendor tree to `vendor/huawei/emily/`:
 
    ```bash
-   ./device/huawei/emily/extract-files.sh /path/to/update_full_base.zip
+   git clone https://github.com/wdsjisverygood/device_huawei_emily.git -b thirteen-plus device/huawei/emily
+   git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
+
+3. Extract the blobs — no proprietary files are shipped in either repo:
+
+   ```bash
+   ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
+   ```
+
+   `./device/huawei/emily/extract-files.sh` is just a wrapper that calls the same script.
 
    Use the EMUI 9.1.0.312 EML-AL00 `update_full_base.zip` (the firmware package belongs to Huawei
    and is not shipped here or in the releases — get it from official channels yourself). The script runs
@@ -119,10 +128,11 @@ this repository.
 - This repository contains **only device tree configuration, build scripts, extraction scripts,
   patches and documentation**. It does not ship any Huawei proprietary blobs, EMUI firmware,
   commercial apps or media assets, and no ROM/image is distributed in Releases.
-- `vendor/huawei/emily/proprietary/`, `vintf/` and `emui9_stock/` are gitignored. You must
-  extract them yourself from a legitimate EMUI 9.1.0.312 package with the scripts in `extract/`
-  (`extract_vendor.sh`, `extract_update_app.py`, `sparse2raw.py`). Extracted files stay local;
-  they remain Huawei copyright and must not be redistributed or used commercially.
+- The vendor tree lives in https://github.com/wdsjisverygood/vendor_huawei_emily and holds only
+  makefiles, extraction scripts and a path list. `proprietary/` and `vintf/` are gitignored there.
+  You must extract the blobs yourself from a legitimate EMUI 9.1.0.312 package with
+  `extract-files.sh`. Extracted files stay local; they remain Huawei copyright and must not be
+  redistributed or used commercially.
 - The extraction scripts only parse local files; they never download firmware or bypass licensing.
 - Camera: the default build keeps only the AOSP standard camera declarations
   (`android.hardware.camera.provider` and the camera feature permission XMLs) and no Huawei

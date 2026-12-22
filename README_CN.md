@@ -20,13 +20,14 @@
 ```
 device/huawei/emily/    设备树（AndroidProducts.mk、aosp_emily.mk、BoardConfig.mk、device.mk、overlay、rootdir 等）
 device/huawei/compat/   麒麟平台的 HAL 兼容层（音频、蓝牙、指纹、触摸、RIL 等）
-vendor/huawei/emily/    只有 Makefile 和 Android.bp，blobs 需要自己提取
-vendor/huawei/emily/overrides/  对提取出来的 vendor rc 的小改动（提取脚本自动打上）
-device/huawei/emily/extract-files.sh  从官方固件提取 blobs 的标准入口
-extract/                上面脚本调用的辅助脚本（解析 UPDATE.APP、sparse 转 raw）
+device/huawei/emily/extract-files.sh  调用 vendor 树里提取脚本的入口
 patches/                对 PE13 源码树本身的补丁（编译前手动打上）
 wallpaper/              编译时用的默认壁纸
 ```
+
+vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `proprietary-files.txt`）放在单独的仓库，
+需要放到源码树的 `vendor/huawei/emily/`：https://github.com/wdsjisverygood/vendor_huawei_emily ，
+里面同样不带任何 blob。
 
 `patches/` 里是 6 个补丁，改的是 PE13 源码树里不在设备树范围内的文件：
 
@@ -43,12 +44,20 @@ wallpaper/              编译时用的默认壁纸
 ## 编译
 
 1. 同步 Pixel Experience 13 源码树。
-2. 把本仓库的 `device/`、`vendor/`、`extract/` 复制到源码树根目录（或者直接软链过去）。
-3. 提取 blobs，仓库里不带任何闭源文件：
+2. 把本仓库放到源码树的 `device/huawei/emily/`，vendor 树放到 `vendor/huawei/emily/`：
 
    ```bash
-   ./device/huawei/emily/extract-files.sh /path/to/update_full_base.zip
+   git clone https://github.com/wdsjisverygood/device_huawei_emily.git -b thirteen-plus device/huawei/emily
+   git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
+
+3. 提取 blobs，两个仓库里都不带任何闭源文件：
+
+   ```bash
+   ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
+   ```
+
+   `./device/huawei/emily/extract-files.sh` 只是调用同一个脚本的壳。
 
    固件用 EMUI 9.1.0.312 国行 EML-AL00 的 `update_full_base.zip`（固件包版权归华为，仓库和发布页都不提供，请自己从官方渠道拿）。脚本会调用
    `extract_update_app.py` 从 `UPDATE.APP` 里拿出 VENDOR / ODM 镜像，转成 raw 后用
@@ -108,10 +117,9 @@ wallpaper/              编译时用的默认壁纸
 
 - 本仓库**只包含设备树配置、构建脚本、提取脚本、补丁和文档**，不包含任何华为闭源 blob、EMUI 固件、
   商业 App、字体/铃声素材，也不在任何 Release 里分发 ROM 或镜像。
-- `vendor/huawei/emily/proprietary/`、`vintf/`、`emui9_stock/` 已在 `.gitignore` 中排除；
-  这些文件需要你自己用 `extract/` 里的脚本（`extract_vendor.sh`、`extract_update_app.py`、
-  `sparse2raw.py`）从**你合法拥有的** EMUI 9.1.0.312 固件包中提取，提取结果仅留在本地，
-  版权归华为，请勿再分发或商用。
+- vendor 树在 https://github.com/wdsjisverygood/vendor_huawei_emily ，只有 makefile、提取脚本和路径清单，
+  `proprietary/`、`vintf/` 已在 `.gitignore` 中排除；这些文件需要你自己用 `extract-files.sh`
+  从**你合法拥有的** EMUI 9.1.0.312 固件包中提取，提取结果仅留在本地，版权归华为，请勿再分发或商用。
 - 提取脚本只做本地解析，不会自动下载固件、不绕过任何授权。
 - 相机：默认构建只保留 AOSP 标准相机接口声明（`android.hardware.camera.provider` 与 camera feature
   权限 XML），不含华为相机 HAL / blob / 原厂相机 APK。想用相机请按 `patches/camera_hal_emui9.patch`
