@@ -42,13 +42,6 @@ service vendor.keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-servi
     user system
     group system drmrpc
 
-service CameraDaemon /vendor/bin/CameraDaemon kirin970 EMILY
-    class main
-    user media
-    group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm system
-    ioprio rt 4
-    capabilities SYS_NICE
-
 on property:sys.boot_completed=1
     setprop vendor.boot_completed 1
     write /proc/self/reclaim file

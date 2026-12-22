@@ -1,0 +1,344 @@
+# Optional: Huawei EMUI 9 camera HAL wiring for the device tree.
+#
+# This patch only adds configuration (device.mk packages, init rc, ueventd,
+# vendor.prop, VINTF manifests). It contains no Huawei code, blobs or binaries.
+#
+# The public device tree and the public vendor tree do NOT ship the Huawei camera
+# blobs, the stock camera app (HwCamera2) or the EMUI camera libs.
+#
+# To build with the camera on your own device:
+#   1. Extract everything from your own EMUI 9.1.0.312 (EML-AL00) firmware:
+#        cd vendor/huawei/emily && ./extract-files.sh /path/to/update_full_base.zip
+#      (puts the camera blobs in proprietary/, the camera app in system/, and the
+#       EMUI camera libs + hwpostcamera.jar in system/ — all local and gitignored)
+#   2. git apply patches/camera_hal_emui9.patch   (from the repo root)
+#   3. build with EMILY_INCLUDE_CAMERA=true
+#   4. install the extracted system/ files / HwCamera2 app the same way as the
+#      local self-use setup (or wire them up yourself)
+#
+# Without step 1 the patch only adds dangling declarations and is not useful.
+#
+diff --git a/device/huawei/emily/device.mk b/device/huawei/emily/device.mk
+index 1b31632..97ad303 100644
+--- a/device/huawei/emily/device.mk
++++ b/device/huawei/emily/device.mk
+@@ -61,6 +61,11 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     android.hardware.bluetooth@1.1-service
+ 
++# Camera HAL
++PRODUCT_PACKAGES += \
++    android.hardware.camera.provider@2.4-impl \
++    android.hardware.camera.provider@2.5.vendor
++
+ # Boot animation
+ TARGET_BOOTANIMATION_HALF_RES := true
+ TARGET_SCREEN_HEIGHT := 2240
+@@ -182,6 +187,7 @@ PRODUCT_PACKAGES += \
+ 
+ PRODUCT_PACKAGES += \
+     vendor.huawei.hardware.hwfactoryinterface@1.1.vendor \
++    vendor.huawei.hardware.camera.cfgsvr@1.1.vendor \
+     vendor.huawei.hardware.hwvibrator@1.0.vendor \
+     vendor.huawei.hardware.sensors@1.0.vendor
+ 
+diff --git a/device/huawei/emily/prebuilts/framework_compatibility_matrix.xml b/device/huawei/emily/prebuilts/framework_compatibility_matrix.xml
+index e3e53e4..9dbf3f6 100644
+--- a/device/huawei/emily/prebuilts/framework_compatibility_matrix.xml
++++ b/device/huawei/emily/prebuilts/framework_compatibility_matrix.xml
+@@ -72,6 +72,43 @@
+             <instance>default</instance>
+         </interface>
+     </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.camResource</name>
++        <transport>hwbinder</transport>
++        <version>1.3</version>
++        <interface>
++            <name>IHwCameraResourceService</name>
++            <instance>huawei.cameraresource.service</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.cfgsvr</name>
++        <transport>hwbinder</transport>
++        <version>1.1</version>
++        <interface>
++            <name>IHwCamCfgSvr</name>
++            <instance>huawei.camera.cfgsvr</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.factory</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface>
++            <name>ICameraFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.vircamera</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface>
++            <name>IVirCameraChannel</name>
++            <instance>virtualcamera.register</instance>
++            <instance>virtualcamera.streamchange</instance>
++        </interface>
++    </hal>
+     <hal format="hidl">
+         <name>vendor.huawei.hardware.fusd</name>
+         <transport>hwbinder</transport>
+diff --git a/device/huawei/emily/prebuilts/manifest.xml b/device/huawei/emily/prebuilts/manifest.xml
+index 4da1e4c..38d6f6a 100644
+--- a/device/huawei/emily/prebuilts/manifest.xml
++++ b/device/huawei/emily/prebuilts/manifest.xml
+@@ -201,6 +201,43 @@
+             <instance>default</instance>
+         </interface>
+     </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.camResource</name>
++        <transport>hwbinder</transport>
++        <version>1.3</version>
++        <interface>
++            <name>IHwCameraResourceService</name>
++            <instance>huawei.cameraresource.service</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.cfgsvr</name>
++        <transport>hwbinder</transport>
++        <version>1.1</version>
++        <interface>
++            <name>IHwCamCfgSvr</name>
++            <instance>huawei.camera.cfgsvr</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.factory</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface>
++            <name>ICameraFactory</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>vendor.huawei.hardware.camera.vircamera</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface>
++            <name>IVirCameraChannel</name>
++            <instance>virtualcamera.register</instance>
++            <instance>virtualcamera.streamchange</instance>
++        </interface>
++    </hal>
+     <hal format="hidl">
+         <name>vendor.huawei.hardware.fusd</name>
+         <transport>hwbinder</transport>
+diff --git a/device/huawei/emily/rootdir/etc/init.hisi.kirin970.rc b/device/huawei/emily/rootdir/etc/init.hisi.kirin970.rc
+index 834efd7..6a9e5ca 100644
+--- a/device/huawei/emily/rootdir/etc/init.hisi.kirin970.rc
++++ b/device/huawei/emily/rootdir/etc/init.hisi.kirin970.rc
+@@ -42,6 +42,13 @@ service vendor.keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-servi
+     user system
+     group system drmrpc
+ 
++service CameraDaemon /vendor/bin/CameraDaemon kirin970 EMILY
++    class main
++    user media
++    group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm system
++    ioprio rt 4
++    capabilities SYS_NICE
++
+ on property:sys.boot_completed=1
+     setprop vendor.boot_completed 1
+     write /proc/self/reclaim file
+diff --git a/device/huawei/emily/rootdir/etc/init.kirin970.rc b/device/huawei/emily/rootdir/etc/init.kirin970.rc
+index 9fb8e15..22c532a 100644
+--- a/device/huawei/emily/rootdir/etc/init.kirin970.rc
++++ b/device/huawei/emily/rootdir/etc/init.kirin970.rc
+@@ -205,6 +205,9 @@ on init
+     chmod 0660 /sys/devices/platform/hisi,ion/sys_pool_watermark
+ 
+     # Added by h00382658 @ 2016-08-07 for sensor thermal detect
++    chown system system /sys/class/camerafs/node/thermal_meter0
++    chown system system /sys/class/camerafs/node/thermal_meter1
++    chown system system /sys/class/camerafs/node/thermal_meter2
+ 
+     chown system system /sys/class/devfreq/gpufreq/gpu_scene_aware/scene
+     chmod 0660 /sys/class/devfreq/gpufreq/gpu_scene_aware/scene
+@@ -388,6 +391,7 @@ on fs
+     
+     restorecon /sys/kernel/set_hmp_thresholds/policy
+     restorecon /sys/class/graphics/fb0/lcd_cabc_mode
++    restorecon /sys/class/leds/torch/flash_thermal_protect
+     restorecon /sys/class/timed_output/vibrator/vibrator_calib
+     
+     # Start TEECD
+@@ -481,6 +485,15 @@ on post-fs-data
+     chown system system /sys/block/zram0/dedup_enable
+     chown system system /sys/block/zram0/noncompress_enable
+ 
++    mkdir /data/vendor/camera
++    chown system camera /data/vendor/camera
++    chmod 770 /data/vendor/camera
++    chmod 664 /data/vendor/camera/hisi_sensor0
++    chmod 664 /data/vendor/camera/hisi_sensor1
++    chmod 664 /data/vendor/camera/ois_shake_info
++    mkdir /data/vendor/camera/img
++    chown system camera /data/vendor/camera/img
++    chmod 770 /data/vendor/camera/img
+ 
+     mkdir /data/vendor/hiai
+     mkdir /data/vendor/hiai/stats
+@@ -585,6 +598,10 @@ on post-fs-data
+     chown audioserver system /data/vendor/log/audio_logs/audio_hook
+     restorecon_recursive /data/vendor/log/audio_logs/audio_hook
+ 
++    mkdir /data/vendor/log/camera-log
++    chmod 0775 /data/vendor/log/camera-log
++    chown root system /data/vendor/log/camera-log
++    restorecon_recursive /data/vendor/log/camera-log
+     
+     setprop vold.post_fs_data_done 1
+ 
+@@ -755,7 +772,34 @@ on boot
+     chown system system  /sys/class/dp/edid/edid_info
+     chmod 0660 /sys/class/dp/edid/edid_info
+     
++    # add for flash
++    chown system system /sys/bus/platform/drivers/huawei,camcfgdev/guard_thermal
++    chown system system /sys/class/leds/torch/brightness
++    chmod 664 /sys/class/leds/torch/brightness
++    restorecon /sys/class/leds/torch/brightness
++    chown system system /sys/class/leds/torch/flash_thermal_protect
++    chmod 664 /sys/class/leds/torch/flash_thermal_protect
++    chown system system /sys/class/leds/torch_front/brightness
++    chmod 664 /sys/class/leds/torch_front/brightness
++    restorecon /sys/class/leds/torch_front/brightness
++    chown system system /sys/class/leds/torch_front/flash_thermal_protect
++    chmod 664 /sys/class/leds/torch_front/flash_thermal_protect
++    # add for dual color temperature
++    chown system system /sys/class/camerafs/node/dual_leds
++    chmod 664 /sys/class/camerafs/node/dual_leds
++    # add for mmi flash current test
++    chown system system /sys/class/camerafs/node/lightness
++    chmod 664 /sys/class/camerafs/node/lightness
++    chown system system /sys/class/camerafs/node/flash_lightness
++    chmod 664 /sys/class/camerafs/node/flash_lightness
++    chown system system /sys/class/camerafs/node/flash_lightness_f
++    chmod 664 /sys/class/camerafs/node/flash_lightness_f
+     
++    # odm camera
++    chown system system /sys/class/camerafs/node/rear_frequency_node
++    chmod 0660 /sys/class/camerafs/node/rear_frequency_node
++    chown system system /sys/class/camerafs/node/fore_frequency_node
++    chmod 0660 /sys/class/camerafs/node/fore_frequency_node
+     
+     chmod 0660 /dev/hisi-fd
+     chown system system /dev/hisi-fd
+@@ -764,6 +808,18 @@ on boot
+     write /sys/class/irda/irda_maxim/power_cfg 1
+     chown system system /sys/class/irda/irda_chip/ir_chip_type
+ 
++    # add for ois aging test
++    chown system system /sys/class/camerafs/ois/ois_aging
++    chmod 664 /sys/class/camerafs/ois/ois_aging
++    chown system system /sys/class/camerafs/ois/ois_pixel
++    chmod 664 /sys/class/camerafs/ois/ois_pixel
++    chown system system /sys/class/camerafs/ois/ois_check
++    chmod 664 /sys/class/camerafs/ois/ois_check
++    chown system system /sys/class/camerafs/ois/ois_icnum
++    chmod 664 /sys/class/camerafs/ois/ois_icnum
++    # add for camera ldo check
++    chown system system /sys/class/camerafs/node/cam_ldo
++    chmod 660 /sys/class/camerafs/node/cam_ldo
+ 
+     # DTS2017041402245 w00180399 20170508 begin
+     chown root radio /sys/kernel/sim/sim0_hotplug_state
+@@ -1076,6 +1132,7 @@ on boot
+     chown system system /sys/class/graphics/fb0/lcd_check_reg
+     chown system system /sys/class/graphics/fb0/lcd_mipi_detect
+     chown system system /sys/class/graphics/fb0/lcd_model
++    chown system system /sys/class/graphics/fb0/pre_camera_position
+     chown system system /sys/class/graphics/fb0/lcd_display_type
+     chown system system /sys/class/graphics/fb0/lcd_voltage_enable
+     chown system system /sys/class/graphics/fb0/frame_count
+diff --git a/device/huawei/emily/rootdir/etc/ueventd.kirin970.rc b/device/huawei/emily/rootdir/etc/ueventd.kirin970.rc
+index 60b43b2..13298aa 100644
+--- a/device/huawei/emily/rootdir/etc/ueventd.kirin970.rc
++++ b/device/huawei/emily/rootdir/etc/ueventd.kirin970.rc
+@@ -27,11 +27,54 @@
+ /dev/hi_vdec					0660 system camera
+ /dev/hi_venc					0660 system camera
+ 
++/dev/video0					0660 system camera
++/dev/video1					0660 system camera
++/dev/video2					0660 system camera
++/dev/video3					0660 system camera
++/dev/video4					0660 system camera
++/dev/video5					0660 system camera
++/dev/video6					0660 system camera
++/dev/video7					0660 system camera
++/dev/video8					0660 system camera
++/dev/video9					0660 system camera
++/dev/video10					0660 system camera
++/dev/video11					0660 system camera
+ 
++/dev/media0					0660 system camera
++/dev/media1					0660 system camera
++/dev/media2					0660 system camera
++/dev/media3					0660 system camera
++/dev/media4					0660 system camera
++/dev/media5					0660 system camera
++/dev/media6					0660 system camera
++/dev/media7					0660 system camera
++/dev/media8					0660 system camera
++/dev/media9					0660 system camera
++/dev/media10					0660 system camera
++/dev/media11					0660 system camera
+ 
++/dev/v4l-subdev0				0660 system camera
++/dev/v4l-subdev1				0660 system camera
++/dev/v4l-subdev2				0660 system camera
++/dev/v4l-subdev3				0660 system camera
++/dev/v4l-subdev4				0660 system camera
++/dev/v4l-subdev5				0660 system camera
++/dev/v4l-subdev6				0660 system camera
++/dev/v4l-subdev7				0660 system camera
++/dev/v4l-subdev8				0660 system camera
++/dev/v4l-subdev9				0660 system camera
++/dev/v4l-subdev10				0660 system camera
++/dev/v4l-subdev11				0660 system camera
++/dev/v4l-subdev12				0660 system camera
++/dev/v4l-subdev13				0660 system camera
++/dev/dev-ivp					0660 system camera
++/dev/ivp-ipc					0660 system camera
++/dev/hicam_buf					0660 system camera
+ 
+ /dev/memory_latency     			0660 system system
+ 
++/sys/class/leds/torch brightness		0664 system system
++/sys/class/leds/torch flash_thermal_protect	0664 system system
+ 
+ /dev/hifi_misc                                  0770 root audio
+ 
+diff --git a/device/huawei/emily/vendor.prop b/device/huawei/emily/vendor.prop
+index 4605858..e20d0e5 100644
+--- a/device/huawei/emily/vendor.prop
++++ b/device/huawei/emily/vendor.prop
+@@ -29,7 +29,10 @@ bluetooth.profile.pbap.server.enabled?=true
+ bluetooth.profile.sap.server.enabled?=true
+ persist.sys.bt.esco_transport_unit_size=16
+ 
+-# Treble
++# Camera
++vendor.camera.dis.flag=2
++vendor.camera.tnr.flag=1
++ro.odm.camera.watermark=true
+ ro.vendor.treble.data_violator.disable=true
+ 
+ # Dex2oat

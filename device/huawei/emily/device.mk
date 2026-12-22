@@ -61,11 +61,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.1-service
 
-# Camera HAL
-PRODUCT_PACKAGES += \
-    android.hardware.camera.provider@2.4-impl \
-    android.hardware.camera.provider@2.5.vendor
-
 # Boot animation
 TARGET_BOOTANIMATION_HALF_RES := true
 TARGET_SCREEN_HEIGHT := 2240
@@ -187,7 +182,6 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     vendor.huawei.hardware.hwfactoryinterface@1.1.vendor \
-    vendor.huawei.hardware.camera.cfgsvr@1.1.vendor \
     vendor.huawei.hardware.hwvibrator@1.0.vendor \
     vendor.huawei.hardware.sensors@1.0.vendor
 
