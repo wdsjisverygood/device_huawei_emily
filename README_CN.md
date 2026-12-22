@@ -27,7 +27,7 @@ wallpaper/              编译时用的默认壁纸
 
 vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `proprietary-files.txt`）放在单独的仓库，
 需要放到源码树的 `vendor/huawei/emily/`：https://github.com/wdsjisverygood/vendor_huawei_emily ，
-里面有 makefile、提取脚本、`proprietary-files.txt` 和硬件必需的 vendor blob（不含华为相机 blob）。
+里面只有 makefile、提取脚本和 `proprietary-files.txt`，不含任何 blob。
 
 `patches/` 里是 6 个补丁，改的是 PE13 源码树里不在设备树范围内的文件：
 
@@ -53,13 +53,14 @@ ueventd、VINTF、vendor.prop）。公开仓库不带相机 blob、EMUI 相机�
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
 
-3. vendor 仓库已经带了硬件必需的 blob（不含相机）。想从自己的固件重新提取同一套文件：
+3. 从你自己的固件提取全部 blob（vendor/odm、相机、原厂相机 App），两个仓库都不带 blob：
 
    ```bash
    ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
    ```
 
-   `./device/huawei/emily/extract-files.sh` 只是调用同一个脚本的壳。
+   `./device/huawei/emily/extract-files.sh` 只是调用同一个脚本的壳；
+   `./device/huawei/emily/setup-makefiles.sh` 用来检查是否提取完整。
 
    固件用 EMUI 9.1.0.312 国行 EML-AL00 的 `update_full_base.zip`（固件包版权归华为，仓库和发布页都不提供，请自己从官方渠道拿）。脚本会调用
    `extract_update_app.py` 从 `UPDATE.APP` 里拿出 VENDOR / ODM 镜像，转成 raw 后用
@@ -119,11 +120,10 @@ ueventd、VINTF、vendor.prop）。公开仓库不带相机 blob、EMUI 相机�
 
 - 本仓库**只包含设备树配置、构建脚本、补丁和文档**，不包含任何华为闭源 blob、EMUI 固件、
   商业 App、字体/铃声素材，也不在任何 Release 里分发 ROM 或镜像。
-- vendor 树在 https://github.com/wdsjisverygood/vendor_huawei_emily ，按社区 vendor 树习惯放了
-  makefile、提取脚本、`proprietary-files.txt`，以及 `proprietary/` 下**只够开机启动的** vendor / odm blob。
-  这些 blob 提取自 EMUI 9.1.0.312，版权归华为，放出来只是为了让这个非官方移植能在对应机型上启动，
-  禁止商用，仅供个人兼容测试；权利方要求移除会立刻删掉。`extract-files.sh` 可以从你自己拥有的固件
-  本地提取全部 blob（含相机文件和原厂相机 App），只读本地文件、不下载任何东西。
+- vendor 树在 https://github.com/wdsjisverygood/vendor_huawei_emily ，按社区 vendor 树习惯只放
+  makefile、提取脚本和 `proprietary-files.txt`，**不含任何 blob**。`extract-files.sh` 可以从你自己
+  拥有的固件本地提取全部 blob（vendor/odm、相机文件、原厂相机 App、相机系统库），只读本地文件、
+  不下载任何东西。提取出的 blob 来自 EMUI 9.1.0.312，版权归华为，仅限个人兼容测试、禁止商用、请勿再分发。
 - 相机：默认构建只保留 AOSP 标准相机接口声明（`android.hardware.camera.provider` 与 camera feature
   权限 XML）。华为相机 blob、EMUI 相机系统库和原厂 `HwCamera2` App 不在公开仓库里，用
   `vendor/huawei/emily/extract-files.sh` 从你自己的固件本地提取；要启用华为相机 HAL 请打上

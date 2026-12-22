@@ -29,7 +29,7 @@ wallpaper/              default wallpaper used in the build
 
 The vendor tree (makefiles, `Android.bp`, extraction scripts, `overrides/` and
 `proprietary-files.txt`) lives in its own repository and goes to `vendor/huawei/emily/`:
-https://github.com/wdsjisverygood/vendor_huawei_emily — it holds the makefiles, extraction scripts and the required vendor blobs (Huawei camera blobs excluded).
+https://github.com/wdsjisverygood/vendor_huawei_emily — it holds only makefiles, extraction scripts and a blob path list, no blobs.
 
 `patches/` holds six patches for files in the PE13 tree outside the device tree:
 
@@ -56,13 +56,14 @@ patch and build with `EMILY_INCLUDE_CAMERA=true`.
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
 
-3. The vendor tree already ships the required blobs (camera excluded). To rebuild them from your own firmware instead:
+3. Extract all the blobs (vendor/odm, camera, stock camera app) from your own firmware — neither repo ships blobs:
 
    ```bash
    ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
    ```
 
-   `./device/huawei/emily/extract-files.sh` is just a wrapper that calls the same script.
+   `./device/huawei/emily/extract-files.sh` is a wrapper that calls the same script, and
+   `./device/huawei/emily/setup-makefiles.sh` checks that everything was extracted.
 
    Use the EMUI 9.1.0.312 EML-AL00 `update_full_base.zip` (the firmware package belongs to Huawei
    and is not shipped here or in the releases — get it from official channels yourself). The script runs
@@ -131,13 +132,12 @@ this repository.
   documentation**. It ships no Huawei proprietary blobs, no EMUI firmware, no commercial apps or
   media assets, and no ROM/image is distributed in Releases.
 - The vendor tree (https://github.com/wdsjisverygood/vendor_huawei_emily) follows the usual
-  custom-ROM layout: makefiles, extraction scripts, `proprietary-files.txt`, and `proprietary/`
-  with only the boot-essential vendor / odm blobs. Those blobs are extracted from EMUI 9.1.0.312
-  and remain Huawei copyright; they are included solely to run this port on the device they came
-  from, with no commercial use, for personal compatibility testing only. Rights holders can ask
-  for removal and it will be taken down. `extract-files.sh` rebuilds the full blob set
-  (including the camera files and the stock camera app) locally from a firmware package you own;
-  it only reads local files and never downloads anything.
+  custom-ROM layout but ships **no blobs at all**: only makefiles, extraction scripts and
+  `proprietary-files.txt`. `extract-files.sh` extracts the full blob set (vendor/odm, camera
+  files, stock camera app, camera libs) locally from a firmware package you own; it only reads
+  local files and never downloads anything. Those extracted blobs come from EMUI 9.1.0.312 and
+  remain Huawei copyright — personal compatibility testing only, no commercial use, do not
+  redistribute them.
 - Camera: the default build keeps only the AOSP standard camera declarations
   (`android.hardware.camera.provider` and the camera feature permission XMLs). Huawei camera
   blobs, the EMUI camera libs and the stock `HwCamera2` app are not in the public repositories;
