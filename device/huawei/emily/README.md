@@ -37,11 +37,14 @@ https://github.com/wdsjisverygood/vendor_huawei_emily ，放到源码树的 `ven
 ## 编译
 
 1. 同步 Pixel Experience 13 源码树。
-2. 把本仓库放到 `device/huawei/emily/`，vendor 树放到 `vendor/huawei/emily/`：
+2. 把本仓库放到 `device/huawei/emily/`，vendor 树放到 `vendor/huawei/emily/`，内核源码放到
+   `kernel/huawei/kirin970/`（只会用到它的 UAPI 头文件给 `generated_kernel_headers`，boot 镜像本身
+   还是用预编译的 `prebuilts/Image.gz`）：
 
    ```bash
    git clone https://github.com/wdsjisverygood/device_huawei_emily.git -b thirteen-plus device/huawei/emily
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
+   git clone https://github.com/wdsjisverygood/BakaSU-for-Kirin-970.git -b main kernel/huawei/kirin970
    ```
 
 3. 从你自己的固件提取全部 blob（vendor/odm、相机、原厂相机 App），两个仓库都不带 blob：
@@ -159,10 +162,11 @@ Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (
    ```
 
    Use the EMUI 9.1.0.312 EML-AL00 `update_full_base.zip` (the firmware package belongs to Huawei
-   and is not shipped here or in the releases — get it from official channels yourself). The script runs
-   `extract_update_app.py` to pull VENDOR / ODM out of `UPDATE.APP`, converts them to raw
-   with `sparse2raw.py`, dumps them to `vendor/huawei/emily/proprietary/` with `debugfs`,
-   and copies the `/etc/vintf` manifests as well.
+   and is not shipped here or in the releases — get it from official channels yourself). The script
+   pulls VENDOR / ODM / PRODUCT / SYSTEM out of `UPDATE.APP`, converts them to raw with
+   `sparse2raw.py`, dumps the vendor / odm blobs with `debugfs` into `vendor/huawei/emily/proprietary/`,
+   copies the `/etc/vintf` manifests into `vendor/huawei/emily/vintf/`, and extracts the stock camera
+   app + EMUI camera libs + `hwpostcamera.jar` into `vendor/huawei/emily/system/`.
 4. Build:
 
    ```bash
