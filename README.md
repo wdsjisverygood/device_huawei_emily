@@ -40,9 +40,8 @@ https://github.com/wdsjisverygood/vendor_huawei_emily — it holds the makefiles
 
 Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (or `git apply`).
 
-`patches/camera_hal_emui9.patch` is separate and optional: it only touches the device tree and
-enables the Huawei camera HAL / blobs after you have extracted them yourself
-(`EMILY_INCLUDE_CAMERA=true`). The default build does not need it.
+The Huawei camera HAL wiring is already part of the device tree; the camera blobs, the camera
+system libs and the stock camera app (`HwCamera2`) live in the vendor tree.
 
 ## Building
 
@@ -135,10 +134,10 @@ this repository.
   from, with no commercial use. Rights holders can ask for removal and it will be taken down.
   `extract-files.sh` can rebuild the same set from a firmware package you own; it only reads
   local files and never downloads anything.
-- Camera: the default build keeps only the AOSP standard camera declarations
-  (`android.hardware.camera.provider` and the camera feature permission XMLs) and no Huawei
-  camera HAL / blobs / stock camera APK. See `patches/camera_hal_emui9.patch` for how to enable
-  camera with blobs you extracted yourself (`EMILY_INCLUDE_CAMERA=true`).
+- Camera: this tree wires up the EMUI 9 camera HAL (packages, init rc, ueventd, VINTF, vendor.prop).
+  The camera blobs, camera system libs and the stock `HwCamera2` app are shipped in the vendor
+  repository, with the same Huawei copyright / takedown-on-request note as the other blobs.
+  Build with `EMILY_INCLUDE_CAMERA=false` to leave the camera blobs out.
 - Kernel: upstream kernel source is GPL-2.0 (Huawei open source), BakaSU is GPL-3.0, SUSFS keeps
   its original license; the modified kernel source is published at
   https://github.com/wdsjisverygood/BakaSU-for-Kirin-970 .

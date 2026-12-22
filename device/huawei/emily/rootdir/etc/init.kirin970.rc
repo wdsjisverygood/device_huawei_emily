@@ -205,6 +205,9 @@ on init
     chmod 0660 /sys/devices/platform/hisi,ion/sys_pool_watermark
 
     # Added by h00382658 @ 2016-08-07 for sensor thermal detect
+    chown system system /sys/class/camerafs/node/thermal_meter0
+    chown system system /sys/class/camerafs/node/thermal_meter1
+    chown system system /sys/class/camerafs/node/thermal_meter2
 
     chown system system /sys/class/devfreq/gpufreq/gpu_scene_aware/scene
     chmod 0660 /sys/class/devfreq/gpufreq/gpu_scene_aware/scene
@@ -388,6 +391,7 @@ on fs
     
     restorecon /sys/kernel/set_hmp_thresholds/policy
     restorecon /sys/class/graphics/fb0/lcd_cabc_mode
+    restorecon /sys/class/leds/torch/flash_thermal_protect
     restorecon /sys/class/timed_output/vibrator/vibrator_calib
     
     # Start TEECD
@@ -481,6 +485,15 @@ on post-fs-data
     chown system system /sys/block/zram0/dedup_enable
     chown system system /sys/block/zram0/noncompress_enable
 
+    mkdir /data/vendor/camera
+    chown system camera /data/vendor/camera
+    chmod 770 /data/vendor/camera
+    chmod 664 /data/vendor/camera/hisi_sensor0
+    chmod 664 /data/vendor/camera/hisi_sensor1
+    chmod 664 /data/vendor/camera/ois_shake_info
+    mkdir /data/vendor/camera/img
+    chown system camera /data/vendor/camera/img
+    chmod 770 /data/vendor/camera/img
 
     mkdir /data/vendor/hiai
     mkdir /data/vendor/hiai/stats
@@ -585,6 +598,10 @@ on post-fs-data
     chown audioserver system /data/vendor/log/audio_logs/audio_hook
     restorecon_recursive /data/vendor/log/audio_logs/audio_hook
 
+    mkdir /data/vendor/log/camera-log
+    chmod 0775 /data/vendor/log/camera-log
+    chown root system /data/vendor/log/camera-log
+    restorecon_recursive /data/vendor/log/camera-log
     
     setprop vold.post_fs_data_done 1
 
@@ -755,7 +772,34 @@ on boot
     chown system system  /sys/class/dp/edid/edid_info
     chmod 0660 /sys/class/dp/edid/edid_info
     
+    # add for flash
+    chown system system /sys/bus/platform/drivers/huawei,camcfgdev/guard_thermal
+    chown system system /sys/class/leds/torch/brightness
+    chmod 664 /sys/class/leds/torch/brightness
+    restorecon /sys/class/leds/torch/brightness
+    chown system system /sys/class/leds/torch/flash_thermal_protect
+    chmod 664 /sys/class/leds/torch/flash_thermal_protect
+    chown system system /sys/class/leds/torch_front/brightness
+    chmod 664 /sys/class/leds/torch_front/brightness
+    restorecon /sys/class/leds/torch_front/brightness
+    chown system system /sys/class/leds/torch_front/flash_thermal_protect
+    chmod 664 /sys/class/leds/torch_front/flash_thermal_protect
+    # add for dual color temperature
+    chown system system /sys/class/camerafs/node/dual_leds
+    chmod 664 /sys/class/camerafs/node/dual_leds
+    # add for mmi flash current test
+    chown system system /sys/class/camerafs/node/lightness
+    chmod 664 /sys/class/camerafs/node/lightness
+    chown system system /sys/class/camerafs/node/flash_lightness
+    chmod 664 /sys/class/camerafs/node/flash_lightness
+    chown system system /sys/class/camerafs/node/flash_lightness_f
+    chmod 664 /sys/class/camerafs/node/flash_lightness_f
     
+    # odm camera
+    chown system system /sys/class/camerafs/node/rear_frequency_node
+    chmod 0660 /sys/class/camerafs/node/rear_frequency_node
+    chown system system /sys/class/camerafs/node/fore_frequency_node
+    chmod 0660 /sys/class/camerafs/node/fore_frequency_node
     
     chmod 0660 /dev/hisi-fd
     chown system system /dev/hisi-fd
@@ -764,6 +808,18 @@ on boot
     write /sys/class/irda/irda_maxim/power_cfg 1
     chown system system /sys/class/irda/irda_chip/ir_chip_type
 
+    # add for ois aging test
+    chown system system /sys/class/camerafs/ois/ois_aging
+    chmod 664 /sys/class/camerafs/ois/ois_aging
+    chown system system /sys/class/camerafs/ois/ois_pixel
+    chmod 664 /sys/class/camerafs/ois/ois_pixel
+    chown system system /sys/class/camerafs/ois/ois_check
+    chmod 664 /sys/class/camerafs/ois/ois_check
+    chown system system /sys/class/camerafs/ois/ois_icnum
+    chmod 664 /sys/class/camerafs/ois/ois_icnum
+    # add for camera ldo check
+    chown system system /sys/class/camerafs/node/cam_ldo
+    chmod 660 /sys/class/camerafs/node/cam_ldo
 
     # DTS2017041402245 w00180399 20170508 begin
     chown root radio /sys/kernel/sim/sim0_hotplug_state
@@ -1076,6 +1132,7 @@ on boot
     chown system system /sys/class/graphics/fb0/lcd_check_reg
     chown system system /sys/class/graphics/fb0/lcd_mipi_detect
     chown system system /sys/class/graphics/fb0/lcd_model
+    chown system system /sys/class/graphics/fb0/pre_camera_position
     chown system system /sys/class/graphics/fb0/lcd_display_type
     chown system system /sys/class/graphics/fb0/lcd_voltage_enable
     chown system system /sys/class/graphics/fb0/frame_count

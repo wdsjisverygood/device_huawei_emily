@@ -38,8 +38,8 @@ vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `propriet
 
 在源码树根目录执行 `patch -p1 < patches/000X-xxx.patch` 即可（或者 `git apply`）。
 
-`patches/camera_hal_emui9.patch` 是单独的可选补丁：只改设备树，用于在你自己提取好 blobs 后
-启用华为相机 HAL / blobs（`EMILY_INCLUDE_CAMERA=true`），默认构建不需要它。
+华为相机 HAL 的接线已经直接写在设备树里；相机 blob、相机系统库和原厂相机 App（`HwCamera2`）
+放在 vendor 仓库里。
 
 ## 编译
 
@@ -122,9 +122,9 @@ vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `propriet
   这些 blob 提取自 EMUI 9.1.0.312，版权归华为，放出来只是为了让这个非官方移植能在对应机型上跑，
   禁止商用；权利方要求移除会立刻删掉。`extract-files.sh` 可以从你自己拥有的固件重新提取同一套文件，
   只读本地文件、不下载任何东西。
-- 相机：默认构建只保留 AOSP 标准相机接口声明（`android.hardware.camera.provider` 与 camera feature
-  权限 XML），不含华为相机 HAL / blob / 原厂相机 APK。想用相机请按 `patches/camera_hal_emui9.patch`
-  里的说明，自行提取 blobs 后打补丁并用 `EMILY_INCLUDE_CAMERA=true` 编译。
+- 相机：设备树里接好了 EMUI 9 相机 HAL（包列表、init rc、ueventd、VINTF、vendor.prop）；
+  相机 blob、相机系统库和原厂 `HwCamera2` App 放在 vendor 仓库，和其他 blob 一样标注版权归华为、
+  权利方要求即删。编译时加 `EMILY_INCLUDE_CAMERA=false` 可以不打包相机 blob。
 - 内核：基础内核源码为 GPL-2.0（华为开源），BakaSU 为 GPL-3.0，SUSFS 补丁按其原许可证；
   对应的修改后内核源码在 https://github.com/wdsjisverygood/BakaSU-for-Kirin-970 。
 - 本项目是非官方个人移植，与华为、Google、Pixel Experience、LineageOS 均无关联，禁止商用，
