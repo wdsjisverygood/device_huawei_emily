@@ -191,3 +191,26 @@ Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (
 Code keeps the upstream licenses; device tree files are Apache-2.0 (see `LICENSE`).
 Blobs extracted from the EMUI firmware remain the property of Huawei and are not part of
 this repository.
+
+## Copyright and distribution notes
+
+- This repository contains **only device tree configuration, build scripts, extraction scripts,
+  patches and documentation**. It does not ship any Huawei proprietary blobs, EMUI firmware,
+  commercial apps or media assets, and no ROM/image is distributed in Releases.
+- `vendor/huawei/emily/proprietary/`, `vintf/` and `emui9_stock/` are gitignored. You must
+  extract them yourself from a legitimate EMUI 9.1.0.312 package with the scripts in `extract/`
+  (`extract_vendor.sh`, `extract_update_app.py`, `sparse2raw.py`). Extracted files stay local;
+  they remain Huawei copyright and must not be redistributed or used commercially.
+- The extraction scripts only parse local files; they never download firmware or bypass licensing.
+- Camera: the default build keeps only the AOSP standard camera declarations
+  (`android.hardware.camera.provider` and the camera feature permission XMLs) and no Huawei
+  camera HAL / blobs / stock camera APK. See `patches/camera_hal_emui9.patch` for how to enable
+  camera with blobs you extracted yourself (`EMILY_INCLUDE_CAMERA=true`).
+- Kernel: upstream kernel source is GPL-2.0 (Huawei open source), BakaSU is GPL-3.0, SUSFS keeps
+  its original license; the modified kernel source is published at
+  https://github.com/wdsjisverygood/BakaSU-for-Kirin-970 .
+- This is an unofficial personal port, not affiliated with Huawei, Google, Pixel Experience or
+  LineageOS. Non-commercial use only; do not present it as official.
+- Upstream device trees referenced: Trijal08, LineageOS kirin970-common, Surdu Petru (charlotte),
+  SuspectWorkers (hi3660/compat). Their copyright headers and licenses are kept.
+- You need your own device and legitimate firmware; flashing is at your own risk.

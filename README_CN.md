@@ -98,6 +98,26 @@ wallpaper/              编译时用的默认壁纸
 仓库里的代码沿用上游许可证，设备树文件头为 Apache-2.0（见 `LICENSE`）。
 从 EMUI 固件提取的 blobs 版权归华为，不在本仓库内。
 
+## 版权与分发说明
+
+- 本仓库**只包含设备树配置、构建脚本、提取脚本、补丁和文档**，不包含任何华为闭源 blob、EMUI 固件、
+  商业 App、字体/铃声素材，也不在任何 Release 里分发 ROM 或镜像。
+- `vendor/huawei/emily/proprietary/`、`vintf/`、`emui9_stock/` 已在 `.gitignore` 中排除；
+  这些文件需要你自己用 `extract/` 里的脚本（`extract_vendor.sh`、`extract_update_app.py`、
+  `sparse2raw.py`）从**你合法拥有的** EMUI 9.1.0.312 固件包中提取，提取结果仅留在本地，
+  版权归华为，请勿再分发或商用。
+- 提取脚本只做本地解析，不会自动下载固件、不绕过任何授权。
+- 相机：默认构建只保留 AOSP 标准相机接口声明（`android.hardware.camera.provider` 与 camera feature
+  权限 XML），不含华为相机 HAL / blob / 原厂相机 APK。想用相机请按 `patches/camera_hal_emui9.patch`
+  里的说明，自行提取 blobs 后打补丁并用 `EMILY_INCLUDE_CAMERA=true` 编译。
+- 内核：基础内核源码为 GPL-2.0（华为开源），BakaSU 为 GPL-3.0，SUSFS 补丁按其原许可证；
+  对应的修改后内核源码在 https://github.com/wdsjisverygood/BakaSU-for-Kirin-970 。
+- 本项目是非官方个人移植，与华为、Google、Pixel Experience、LineageOS 均无关联，禁止商用，
+  不要用“官方”等字样宣传。
+- 参考/引用了 Trijal08、LineageOS kirin970-common、Surdu Petru（charlotte）、SuspectWorkers（hi3660/compat）
+  等上游设备树，保留其原文件头与许可证；致谢见上。
+- 使用本项目需要你自己拥有对应设备与合法固件，刷机风险自负。
+
 ## 其他
 
 （由于我还是个学生，而且我文笔和代码基础水平一般般，所以readme是deepseek帮写的，系统编译和适配也经过deepseek辅助，如果有问题反馈到issues，等有时间就修问题和发布修复版，请见谅(〒﹏〒)）

@@ -2,3 +2,6 @@
 vendor/huawei/emily/proprietary/
 vendor/huawei/emily/vintf/
 .extract_work/
+vendor/huawei/emily/emui9_stock/
+device/huawei/emily/prebuilts/HwCamera2/
+device/huawei/emily/prebuilts/emui_camera/

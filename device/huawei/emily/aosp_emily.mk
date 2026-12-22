@@ -27,10 +27,12 @@ TARGET_GAPPS_ARCH := arm64
 TARGET_USES_AOSP_RECOVERY := true
 TARGET_FACE_UNLOCK_SUPPORTED := false
 
-# Build props (EMUI 9.1.0.312 / EML-AL00 base)
+# Build props (EML-AL00 base)
+# BUILD_FINGERPRINT 是 sysprop.mk 读取的 make 变量；PRODUCT_BUILD_PROP_OVERRIDES 会被拼进
+# buildinfo.sh 的环境变量表（shell VAR=value 形式），只有 buildinfo.sh 认识的变量名才生效。
+BUILD_FINGERPRINT := HUAWEI/EML-AL00/HWEML:10/HUAWEIEML-AL00/10.0.0.176C00:user/release-keys
+
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="EML-AL00-user 103.0.0 HUAWEIEML-AL00 165-CHN-LGRP1 release-keys" \
-    BuildFingerprint=HUAWEI/EML-AL00/HWEML:10/HUAWEIEML-AL00/10.0.0.176C00:user/release-keys \
-    DeviceProduct=$(PRODUCT_DEVICE) \
+    PRIVATE_BUILD_DESC="EML-AL00-user 103.0.0 HUAWEIEML-AL00 165-CHN-LGRP1 release-keys" \
     BUILD_USERNAME=是小雫喵 \
     BUILD_DISPLAY_ID=TQ3A.230901.001.B1-tft246hd

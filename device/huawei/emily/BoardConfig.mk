@@ -55,43 +55,49 @@ TARGET_RECOVERY_DEVICE_MODULES := init_hisi
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilts/Image.gz
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 
+# Huawei EMUI 9 layout: kernel_a holds the full boot image (kernel + ramdisk),
+# recovery_ramdisk_a holds a ramdisk-only recovery image (kernel is loaded from kernel_a).
 BOARD_CUSTOM_BOOTIMG := true
-BOARD_CUSTOM_BOOTIMG_HAS_RAMDISK := true
+BOARD_CUSTOM_BOOTIMG_HAS_RAMDISK := false
 BOARD_CUSTOM_BOOTIMG_MK := $(COMPAT_PATH)/mkbootimg.mk
 
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_KERNEL_BASE := 0x00078000
 BOARD_KERNEL_OFFSET := 0x00008000
-BOARD_KERNEL_TAGS_OFFSET := 0x37d88000
-BOARD_RAMDISK_OFFSET := 0x37588000
+# mkbootimg computes addr = base + offset. EMUI 9.1.0.312 KERNEL.img header:
+# kernel 0x80000 / ramdisk 0x7c00000 / second 0xf00000 / tags 0x7a00000
+BOARD_KERNEL_TAGS_OFFSET := 0x07998000
+BOARD_RAMDISK_OFFSET := 0x07b88000
 BOARD_SECOND_OFFSET := 0x00e88000
 BOARD_BOOT_HEADER_VERSION := 1
-BOARD_KERNEL_CMDLINE := loglevel=4 page_tracker=on unmovable_isolate1=2:192M,3:224M,4:256M printktimer=0xfff0a000,0x534,0x538
+BOARD_KERNEL_CMDLINE := loglevel=4 initcall_debug=n page_tracker=on unmovable_isolate1=2:192M,3:224M,4:256M printktimer=0xfff0a000,0x534,0x538
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) --second_offset $(BOARD_SECOND_OFFSET) --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-# Metadata
-BOARD_USES_METADATA_PARTITION := true
-BOARD_SUPER_PARTITION_METADATA_DEVICE := system
-
 # A/B
 AB_OTA_UPDATER := false
 
-# Partitions (EMUI 9.1.0.312 / EML-AL00)
-BOARD_BOOTIMAGE_PARTITION_SIZE := 25165824
-BOARD_CACHEIMAGE_PARTITION_SIZE := 134217728
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432
-BOARD_RECVENDORIMAGE_PARTITION_SIZE := 16777216
-BOARD_BOOTRAMDISKIMAGE_PARTITION_SIZE := 2097152
+# Partitions (Huawei EMUI 9.1.0.312 GPT for EML-AL00, emily)
+# Huawei uses _a suffixes on partition names even though the device is A-only and
+# has no super partition. Sizes below match the stock GPT (ptable.img).
+BOARD_BOOTIMAGE_PARTITION_SIZE := 25165824        # kernel_a (24 MB)
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432    # recovery_ramdisk_a (32 MB)
+BOARD_RECVENDORIMAGE_PARTITION_SIZE := 16777216   # recovery_vendor_a (16 MB)
+BOARD_CACHEIMAGE_PARTITION_SIZE := 134217728      # cache (128 MB)
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 4362076160    # system_a (4160 MB)
+BOARD_VENDORIMAGE_PARTITION_SIZE := 998244352     # vendor_a (952 MB)
+BOARD_PRODUCTIMAGE_PARTITION_SIZE := 620756992    # product_a (592 MB)
+BOARD_ODMIMAGE_PARTITION_SIZE := 150994944        # odm_a (144 MB)
 
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
+# There is no system_ext partition on emily. TARGET_COPY_OUT_SYSTEM_EXT is left
+# at its default (system/system_ext), so system_ext files go into system.img.
 
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
@@ -100,15 +106,6 @@ BOARD_FLASH_BLOCK_SIZE := 131072
 TARGET_COPY_OUT_ODM := odm
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_PRODUCT := product
-TARGET_COPY_OUT_SYSTEM_EXT := system_ext
-
-BOARD_SUPER_PARTITION_SIZE := 4847566848
-BOARD_SUPER_PARTITION_GROUPS := huawei_dynamic_partitions
-BOARD_HUAWEI_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor
-BOARD_HUAWEI_DYNAMIC_PARTITIONS_SIZE := $(shell expr $(BOARD_SUPER_PARTITION_SIZE) - 4194304)
-
-BOARD_VENDORIMAGE_PARTITION_RESERVED_SIZE := 94371840
-BOARD_ODMIMAGE_PARTITION_RESERVED_SIZE := 94371840
 
 # Platform
 TARGET_BOARD_PLATFORM := kirin970
@@ -171,7 +168,7 @@ WIFI_DRIVER_FW_PATH_PARAM := "/sys/module/bcmdhd/parameters/firmware_path"
 WIFI_DRIVER_FW_PATH_STA := "/vendor/firmware/fw_bcm4359_hw.bin"
 WIFI_DRIVER_FW_PATH_P2P := "/vendor/firmware/fw_bcm4359_hw.bin"
 WIFI_DRIVER_NVRAM_PATH_PARAM := "/sys/module/bcmdhd/parameters/nvram_path"
-WIFI_DRIVER_NVRAM_PATH := "/vendor/firmware/nvram4359_hw_charlotte_v1.txt"
+WIFI_DRIVER_NVRAM_PATH := "/vendor/firmware/nvram4359_hw_emily_v1.txt"
 
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X

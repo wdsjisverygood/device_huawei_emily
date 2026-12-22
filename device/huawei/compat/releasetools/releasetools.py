@@ -39,7 +39,6 @@ def ImageExists(info, dir, basename):
     return False
 
 def OTA_InstallEnd(info):
-  if ImageExists(info, "RADIO", "boot_ramdisk.img"):
-    AddImage(info, "RADIO", "boot_ramdisk.img", "/dev/block/by-name/ramdisk")
-  AddImage(info, "RADIO", "recovery_vendor.img", "/dev/block/by-name/recovery_vendor")
+  # Huawei EMUI 9 GPT uses _a suffixes on partition names (no super, A-only).
+  AddImage(info, "RADIO", "recovery_vendor.img", "/dev/block/by-name/recovery_vendor_a")
   return
