@@ -27,7 +27,7 @@ wallpaper/              编译时用的默认壁纸
 
 vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `proprietary-files.txt`）放在单独的仓库，
 需要放到源码树的 `vendor/huawei/emily/`：https://github.com/wdsjisverygood/vendor_huawei_emily ，
-里面同样不带任何 blob。
+里面有 makefile、提取脚本、`proprietary-files.txt` 和硬件必需的 vendor blob（不含华为相机 blob）。
 
 `patches/` 里是 6 个补丁，改的是 PE13 源码树里不在设备树范围内的文件：
 
@@ -115,12 +115,13 @@ vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `propriet
 
 ## 版权与分发说明
 
-- 本仓库**只包含设备树配置、构建脚本、提取脚本、补丁和文档**，不包含任何华为闭源 blob、EMUI 固件、
+- 本仓库**只包含设备树配置、构建脚本、补丁和文档**，不包含任何华为闭源 blob、EMUI 固件、
   商业 App、字体/铃声素材，也不在任何 Release 里分发 ROM 或镜像。
-- vendor 树在 https://github.com/wdsjisverygood/vendor_huawei_emily ，只有 makefile、提取脚本和路径清单，
-  `proprietary/`、`vintf/` 已在 `.gitignore` 中排除；这些文件需要你自己用 `extract-files.sh`
-  从**你合法拥有的** EMUI 9.1.0.312 固件包中提取，提取结果仅留在本地，版权归华为，请勿再分发或商用。
-- 提取脚本只做本地解析，不会自动下载固件、不绕过任何授权。
+- vendor 树在 https://github.com/wdsjisverygood/vendor_huawei_emily ，按社区 vendor 树习惯放了
+  makefile、提取脚本、`proprietary-files.txt`，以及 `proprietary/` 下硬件必需的 blob。
+  这些 blob 提取自 EMUI 9.1.0.312，版权归华为，放出来只是为了让这个非官方移植能在对应机型上跑，
+  禁止商用；权利方要求移除会立刻删掉。`extract-files.sh` 可以从你自己拥有的固件重新提取同一套文件，
+  只读本地文件、不下载任何东西。
 - 相机：默认构建只保留 AOSP 标准相机接口声明（`android.hardware.camera.provider` 与 camera feature
   权限 XML），不含华为相机 HAL / blob / 原厂相机 APK。想用相机请按 `patches/camera_hal_emui9.patch`
   里的说明，自行提取 blobs 后打补丁并用 `EMILY_INCLUDE_CAMERA=true` 编译。

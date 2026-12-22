@@ -23,7 +23,7 @@ patches/                对 PE13 源码树本身的补丁（编译前手动打�
 ```
 
 vendor 树（makefile、`Android.bp`、提取脚本、`overrides/`、`proprietary-files.txt`）在单独仓库：
-https://github.com/wdsjisverygood/vendor_huawei_emily ，放到源码树的 `vendor/huawei/emily/`，同样不带 blob。
+https://github.com/wdsjisverygood/vendor_huawei_emily ，放到源码树的 `vendor/huawei/emily/`，里面有硬件必需的 vendor blob（不含华为相机 blob）。
 
 `patches/` 里是 6 个补丁，改的是 PE13 源码树里不在设备树范围内的文件：
 
@@ -44,7 +44,7 @@ https://github.com/wdsjisverygood/vendor_huawei_emily ，放到源码树的 `ven
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
 
-3. 提取 blobs，两个仓库都不带任何闭源文件：
+3. vendor 仓库已经带了硬件必需的 blob（不含相机）。想从自己的固件重新提取同一套文件：
 
    ```bash
    ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
@@ -127,7 +127,7 @@ patches/                patches for the PE13 source tree itself (apply before bu
 
 The vendor tree (makefiles, `Android.bp`, extraction scripts, `overrides/` and `proprietary-files.txt`)
 lives in a separate repository and goes to `vendor/huawei/emily/`:
-https://github.com/wdsjisverygood/vendor_huawei_emily — it contains no blobs either.
+https://github.com/wdsjisverygood/vendor_huawei_emily — it holds the makefiles, extraction scripts and the required vendor blobs (Huawei camera blobs excluded).
 
 `patches/` holds six patches for files in the PE13 tree outside the device tree:
 
@@ -148,7 +148,7 @@ Apply them from the source tree root with `patch -p1 < patches/000X-xxx.patch` (
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
 
-3. Extract the blobs — no proprietary files are shipped in either repo:
+3. The vendor tree already ships the required blobs (camera excluded). To rebuild them from your own firmware instead:
 
    ```bash
    ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
