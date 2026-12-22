@@ -6,7 +6,8 @@
 #
 # To use it you must:
 #   1. own a legitimate EMUI 9.1.0.312 firmware package for EML-AL00 and extract the
-#      vendor/odm blobs yourself with extract/extract_vendor.sh
+#      vendor/odm blobs yourself with extract-files.sh from the vendor tree
+#      (https://github.com/wdsjisverygood/vendor_huawei_emily)
 #      (the extracted blobs stay in vendor/huawei/emily/proprietary/, which is gitignored);
 #   2. git apply patches/camera_hal_emui9.patch
 #   3. build with EMILY_INCLUDE_CAMERA=true (default is false, which excludes camera blobs);
