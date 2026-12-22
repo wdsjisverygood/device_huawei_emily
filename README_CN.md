@@ -51,7 +51,7 @@ vendor 树（makefile、`Android.bp`、提取脚本、`overrides/` 和 `propriet
    git clone https://github.com/wdsjisverygood/vendor_huawei_emily.git -b thirteen-plus vendor/huawei/emily
    ```
 
-3. 提取 blobs，两个仓库里都不带任何闭源文件：
+3. vendor 仓库已经带了硬件必需的 blob（不含相机）。想从自己的固件重新提取同一套文件：
 
    ```bash
    ./vendor/huawei/emily/extract-files.sh /path/to/update_full_base.zip
